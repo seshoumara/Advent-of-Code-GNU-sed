@@ -10,6 +10,7 @@
 
 b debug
 :main
+    #LESSON: add the return flag to all called functions from the beginning, then solve!
 	b part_1
 	#b part_2
 b EOS
@@ -349,26 +350,115 @@ b redirect
 b redirect
 
 
+# #1-2: <MULTp>9 14#label<pTLUM> -> <MULTp>126##label<pTLUM>
+# :mult_pos
+# 	/(<MULTp>)([0-9]+)#/{
+#         s::\10 \2,\2:
+#         b print_mmp
+#     }
+#     s:#[^<]+<pTLUM>:,0&:
+# 	:loop_mmp
+#         /<MULTp>0/b print_mmp
+#         s:(<MULTp>)([0-9]+):\1<DECp>\2#result_dp_mmp<pCED>:
+#         b decr_pos
+#         :result_dp_mmp
+#             s:<DECp>([0-9]+)[^<]+<pCED>:\1:
+#         s:(<MULTp>[0-9]+ )([0-9]+),([0-9]+):\1\2,<ADDp>\3 \2#result_ap_mmp<pDDA>:
+#         b add_pos
+#         :result_ap_mmp
+#             s:<ADDp>([0-9]+)[^<]+<pDDA>:\1:
+#     b loop_mmp
+# 	:print_mmp
+# 		s:(<MULTp>)0 [0-9]+,([0-9]+):\1\2#:
+# b redirect
+
+
 #1-2: <MULTp>9 14#label<pTLUM> -> <MULTp>126##label<pTLUM>
 :mult_pos
-	/(<MULTp>)([0-9]+)#/{
-        s::\10 \2,\2:
-        b print_mmp
-    }
-    s:#[^<]+<pTLUM>:,0&:
-	:loop_mmp
-        /<MULTp>0/b print_mmp
-        s:(<MULTp>)([0-9]+):\1<DECp>\2#result_dp_mmp<pCED>:
-        b decr_pos
-        :result_dp_mmp
-            s:<DECp>([0-9]+)[^<]+<pCED>:\1:
-        s:(<MULTp>[0-9]+ )([0-9]+),([0-9]+):\1\2,<ADDp>\3 \2#result_ap_mmp<pDDA>:
-        b add_pos
-        :result_ap_mmp
-            s:<ADDp>([0-9]+)[^<]+<pDDA>:\1:
-    b loop_mmp
-	:print_mmp
-		s:(<MULTp>)0 [0-9]+,([0-9]+):\1\2#:
+	:result_dp_mmp
+	:result_ap_mmp
+    s:(<MULTp>)([^#]+):\1<FMULTp>\2#result_fmmp_mmp<pTLUMF>:
+    b fast_mult_pos
+    :result_fmmp_mmp
+        s:(<MULTp>)<FMULTp>([0-9]+)[^<]+<pTLUMF>:\1\2#:
+b redirect
+
+
+#TODO: can this be made simper w/ dec2bin, fast_mult_pos, bin2dec?? (cammy)
+#1-2: <FMULTp>9 14#label<pTLUMF> -> <FMULTp>126##label<pTLUMF>
+:fast_mult_pos
+	#0*@12 >34;P1 0,P2
+	/<FMULTp>[0-9]+#/{
+		s::&#:
+		b redirect
+	}
+	s:(<FMULTp>)([0-9]+) ([0-9]+):\1>\3@\2 >\3;c0C, :
+	:gen_zero_loop_fmmp_1
+		s:(<FMULTp>)(0*)>[0-9]:\1\20>:
+	/<FMULTp>0*>@/! b gen_zero_loop_fmmp_1
+	s:(<FMULTp>0*)0>@:\1@:
+	#TODO: when min is optimized, put the min number second!
+	:mult_loop_outer_fmmp
+		s:<FMULTp>0*@[0-9]+:&<:
+		:mult_loop_inner_fmmp
+			#l
+			#created the single-digit mult table
+			s:(<FMULTp>[^;]+);:\1;%00=01=02=03=04=05=06=07=08=09-0%11-1%12-2%13-3%14=22-4%15-5%16=23-6%17-7%18=24-8%19=33-9%25-10%26=34-12%27-14%35-15%28=44-16%29=36-18:
+			s:(<FMULTp>[^;]+);([^c]+):\1;\2%45-20%37-21%38=46-24%55-25%39-27%47-28%56-30%48-32%57-35%49=66-36%58-40%67-42%59-45%68-48%77-49%69-54%78-56%79-63%88-64%89-72%99-81:
+			#l
+			s:(<FMULTp>0*@[0-9]*)([0-9])<([0-9]*) ([0-9]*)>([0-9])([0-9]*;)[^c]*[%=]\2\5[^-]*-([0-9]+)[^c]*(c[0-9]C,):\1\2<\3 \4>\5\6\8\7:
+			s:(<FMULTp>0*@[0-9]*)([0-9])<([0-9]*) ([0-9]*)>([0-9])([0-9]*;)[^c]*[%=]\5\2[^-]*-([0-9]+)[^c]*(c[0-9]C,):\1\2<\3 \4>\5\6\8\7:
+			#l
+			#still have to add carry to the product
+			s:(<FMULTp>0*@[0-9]+<[0-9]* [0-9]*>[0-9]+;)c([0-9])C,([0-9]+):\1<FADDp>\2 \3#result_fap_fmmp_1<pDDAF>c\2C,\3:
+			#l
+			b fast_add_pos
+			:result_fap_fmmp_1
+				s:(<FMULTp>0*@[0-9]+<[0-9]* [0-9]*>[0-9]+;)<FADDp>([0-9]+)[^>]+<pDDAF>:\1\2:
+			#l
+			#if product is 2 digits, 1st digit is the carry and 2nd digit is the result
+			s:(<FMULTp>0*@[0-9]+<[0-9]* [0-9]*>[0-9]+;)([0-9])c[0-9]C,[0-9]+:\1c0C,\2:
+			#l
+			s:(<FMULTp>0*@[0-9]+<[0-9]* [0-9]*>[0-9]+;)([0-9])([0-9])c[0-9]C,[0-9]+:\1c\2C,\3:
+			#l
+			s:(<FMULTp>0*@[0-9]*)([0-9])<:\1<\2:
+			#l
+			s:(<FMULTp>0*@[0-9]*<[0-9]* [0-9]*>[0-9]*;c[0-9]C,)([0-9]) :\1 \2:
+			#l
+		/<FMULTp>0*@</! b mult_loop_inner_fmmp
+		#check if there's a carry!=0 and prepend it on the product
+		s:(<FMULTp>0*@<[0-9]* [0-9]*>[0-9]*;c)([1-9])C, :\10C, \2:
+		#pad product w/ zeroes
+		s:(<FMULTp>)(0*)(@<[0-9]* [0-9]*>[0-9]*;c[0-9]C, )([0-9]+):\1\2\3\4\2:
+		s:(<FMULTp>)0?(0*)@:\1\2@:
+		#reset
+		s:(<FMULTp>0*@<[0-9]* [0-9]*>[0-9]*;c[0-9]C, )([0-9]+):\1,\2:
+		s:(<FMULTp>0*@)<([0-9]+) ([0-9]*)>([0-9])([0-9]*):\1\2 \3\4>\5:
+	/<FMULTp>@[0-9]+ [0-9]*>;/! b mult_loop_outer_fmmp
+	#recalculate the zeroes
+	#TODO: could have doubled the initial zeroes calc, but breaks all regexes
+	s:(<FMULTp>)@([0-9]+) ([0-9]+):\1>\3@\2 \3:
+	:gen_zero_loop_fmmp_2
+		s:(<FMULTp>)(0*)>[0-9]:\1\20>:
+	/<FMULTp>0*>@/! b gen_zero_loop_fmmp_2
+	s:(<FMULTp>0*)0>@:\1@:
+	#prepend the zeroes
+	s:(<FMULTp>0*@)[^,]+, ,:\1>:
+	:prepend_zero_loop_fmmp
+		#pretty sure the below s cmds are mutually exclusive, but keep it safe
+		t prepend_zero_loop_fmmp
+		s:(<FMULTp>)(0*)@([^>]*)>([0-9]+),:\1\2@\3\2\4 >:;t skip_fmmp
+		s:(<FMULTp>)(0*)@([^>]*)>([0-9]+)#:\1\2@\3\2\4#>:
+		:skip_fmmp
+			s:(<FMULTp>)0?(0*)@:\1\2@:
+	/<FMULTp>@[^#]+#>/! b prepend_zero_loop_fmmp
+	#call FADDp
+	s:(<FMULTp>)@([^#]+)#>:\1<FADDp>\2#result_fap_fmmp_2<pDDAF>#:
+	b fast_add_pos
+	:result_fap_fmmp_2
+		s:(<FMULTp>)<FADDp>([0-9]+)[^>]+<pDDAF>:\1\2:
+	#remove leading zeroes
+	s:(<FMULTp>)0*([^#]+):\1\2#:
 b redirect
 
 
@@ -429,6 +519,7 @@ b redirect
 b redirect
 
 
+#works also if the numbers are padded w/ zeroes to the left!!
 #1+: <FADDp>1 2 3#label<pDDAF> -> <FADDp>6##label<pDDAF>
 :fast_add_pos
 	s:(<FADDp>[^#]+):& :
@@ -608,6 +699,9 @@ b redirect
     /##result_dp_sp_2<pCED>/b result_dp_sp_2
     /##result_dp_mmp<pCED>/b result_dp_mmp
     /##result_ap_mmp<pDDA>/b result_ap_mmp
+    /##result_fmmp_mmp<pTLUMF>/ b result_fmmp_mmp
+    /##result_fap_fmmp_1<pDDAF>/ b result_fap_fmmp_1
+    /##result_fap_fmmp_2<pDDAF>/ b result_fap_fmmp_2
     /##result_ap_dvp<pDDA>/b result_ap_dvp
     /##result_Mp_dvp<pXAM>/b result_Mp_dvp
     /##result_ip_dvp<pCNI>/b result_ip_dvp
