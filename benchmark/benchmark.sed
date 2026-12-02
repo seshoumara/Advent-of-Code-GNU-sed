@@ -1,7 +1,7 @@
 #!/usr/bin/sed -nrf
 
 :_Author
-	# https://seshoumara.itch.io/
+	# https://www.twitch.tv/seshoumara
 	# https://discord.gg/8pWpB59YKZ
 
 

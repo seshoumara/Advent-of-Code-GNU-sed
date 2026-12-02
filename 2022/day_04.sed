@@ -4,7 +4,7 @@
 	# Advent of Code, 2022, day 04
 	# https://adventofcode.com/2022/day/4
 :_Author
-	# https://seshoumara.itch.io/
+	# https://www.twitch.tv/seshoumara
 	# https://discord.gg/8pWpB59YKZ
 
 

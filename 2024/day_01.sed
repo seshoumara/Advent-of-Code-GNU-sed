@@ -4,7 +4,7 @@
 	# Advent of Code, 2024, day 01
 	# https://adventofcode.com/2024/day/1
 :_Author
-	# https://seshoumara.itch.io/
+	# https://www.twitch.tv/seshoumara
 	# https://discord.gg/8pWpB59YKZ
 
 
