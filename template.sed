@@ -10,16 +10,23 @@
 
 b debug
 :main
-    #LESSON: add the return flag to all called functions from the beginning, then solve!
 	b part_1
 	#b part_2
 b EOS
 
 :part_1
+    #LESSON: add the return flag to all called functions from the beginning, then solve!
+    x
+    s:.*:#continue_p1_1%:
+    x
 	#TODO
 b EOS
 
 :part_2
+	#LESSON: add the return flag to all called functions from the beginning, then solve!
+    x
+    s:.*:#continue_p2_1%:
+    x
 	#TODO
 b EOS
 

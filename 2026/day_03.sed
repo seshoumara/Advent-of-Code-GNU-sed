@@ -15,8 +15,38 @@ b debug
 	#b part_2
 b EOS
 
+#main loop: navigate to next # while updating his coord pos (col,row)
+    #loop: check next closest # on same line and compute distance
+        #find the bottom 2 corners at same distance on y axis, check if also #
+
 :part_1
-	#TODO
+    x
+    s:.*:#continue_p1_1%:
+    x
+	b load_raw_input
+	:continue_p1_1
+        s:^#continue_p1_1%::
+        y:#:@:
+    x;g
+    s:.*:<GS>&#result_gs_p1<SG>:
+    b grid_size
+    :result_gs_p1
+        #check for error first, if exists
+        s:<GS>(0*) (0*)#result_gs_p1<SG>:\1 \2:
+    p;q
+b EOS
+
+#TODO: turn this into an utility lib func
+:load_raw_input
+    :read_loop_lri
+        s:^.*\n::
+        H
+        $!N
+    /\n/b read_loop_lri
+    s:.*::
+    x
+    s:\n::
+    /^#continue_p1_1%/b continue_p1_1
 b EOS
 
 :part_2
@@ -24,7 +54,7 @@ b EOS
 b EOS
 
 :user_redirects
-	#TODO
+	/##result_gs_p1<SG>/b result_gs_p1
 b EOS
 
 :debug
@@ -32,6 +62,43 @@ b EOS
         1v
 b main
 
+
+######################### UTIL LIB #########################
+
+#2D grid: <GS>@.\n.@\n@@#label<SG> -> <GS>00 000##label<SG> (unary)
+#grid char exceptions: '<', '>', ' ', '#', ';'
+:grid_size
+    /(<GS>)[^#]*[<> #;][^#]*#([^<]+<SG>)/{
+        s::\1INVALID GRID CHARACTER!##\2:
+        l;q
+        b redirect
+    }
+    #IDEA: have another function that validates the input
+    #either assume it was called prior, thus trusting the input
+    #or call this validation func first, before starting the calc.
+    s:<GS>[^#]*:&\n:
+    s:<GS>:& ;>:
+    :calc_cols_gs
+        /(<GS>0* 0*;)([^#]*)>[\n#]/b skip_ccgs
+        s:(<GS>0* 0*;)([^#]*)>(.):\1\2\3>:
+        s:<GS>0*:&0:
+        l
+    b calc_cols_gs
+    :skip_ccgs
+        s:(<GS>0* 0*;)([^#]*)>:\1>\2:
+        l
+    #TODO: check if all rows have the same nr of chars as calculated above
+    #if not, stop looping remaining rows and return an error!
+    :calc_rows_gs
+        /(<GS>0* 0*;)([^#]*)>#/b skip_crgs
+        s:(<GS>0* 0*;)([^#]*)>([^\n]*):\1\2\3>:
+        s:<GS>0* 0*:&0:
+        s:(<GS>0* 0*;)([^#]*)>\n:\1\2\n>:
+    b calc_rows_gs
+    :skip_crgs
+        s:(<GS>)(0*) (0*);[^#]+:\1\2 \3#:
+        l;q
+b redirect
 
 ######################### MATH LIB #########################
 
@@ -684,6 +751,8 @@ b redirect
     :continue_redirects_1
 	b math_lib_redirects
 	:continue_redirects_2
+	b util_lib_redirects
+	:continue_redirects_3
 	b user_redirects
 
 
@@ -735,6 +804,9 @@ b continue_redirects_1
     /##result_dvp_dv_4<pVID>/b result_dvp_dv_4
 b continue_redirects_2
 
+:util_lib_redirects
+    #nothing yet
+b continue_redirects_3
 
 :EOS
 	#mainly used to skip over remaining code, when needed
