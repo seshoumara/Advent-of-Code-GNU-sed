@@ -10,8 +10,8 @@
 
 b debug
 :main
-	b part_1
-	#b part_2
+	#b part_1
+	b part_2
 b EOS
 
 :part_1
@@ -71,13 +71,14 @@ b EOS
     s:,$:,0:
     x
     /^#continue_p1_1%/b continue_p1_1
-    /^#continue_p2_1%/b continue_p2_1
+    /^#continue_p2_2%/b continue_p2_2
 b EOS
 
 :process_barcode
     #loop pattern length from count of uniq colors to barcode length, say i=4
     :check_pattern_length
-            #l
+            l
+            #s:^:\n:;P;s:^[^\n]*\n::;l
             #create generic tile positions'
             s:,(0+):&;>\1_0:
             :create_tile
@@ -148,14 +149,12 @@ b EOS
             :validate_pos_val_map
                 #check current key-values pair: 3 possibilities (?*, ?*c, ?*c1c2)
                 #only check the multiple color situation -> tile length is wrong
-
-                #POTENTIAL CLUE: that this accepts a length that would be otherwise invalid -> it prints a smaller length -> low total value submitted!
-                />[0-9]+'\?*r\?*[oygbv]/ b skip_pb_3
-                />[0-9]+'\?*o\?*[rygbv]/ b skip_pb_3
-                />[0-9]+'\?*y\?*[rogbv]/ b skip_pb_3
-                />[0-9]+'\?*g\?*[roybv]/ b skip_pb_3
-                />[0-9]+'\?*b\?*[roygv]/ b skip_pb_3
-                />[0-9]+'\?*v\?*[roygb]/ b skip_pb_3
+                />[0-9]+'\?*r+\?*(r+\?*)*[oygbv]/ b skip_pb_3
+                />[0-9]+'\?*o+\?*(o+\?*)*[rygbv]/ b skip_pb_3
+                />[0-9]+'\?*y+\?*(y+\?*)*[rogbv]/ b skip_pb_3
+                />[0-9]+'\?*g+\?*(g+\?*)*[roybv]/ b skip_pb_3
+                />[0-9]+'\?*b+\?*(b+\?*)*[roygv]/ b skip_pb_3
+                />[0-9]+'\?*v+\?*(v+\?*)*[roygb]/ b skip_pb_3
                 #shift to next key-values pair
                 s:>([0-9]+'[^']*' ):\1>:
             />$/! b validate_pos_val_map
@@ -180,7 +179,7 @@ b EOS
         #l
     x
     /^#continue_p1_2%/b continue_p1_2
-    /^#continue_p2_2%/b continue_p2_2
+    /^#continue_p2_3%/b continue_p2_3
 b EOS
 
 :part_2
@@ -188,16 +187,43 @@ b EOS
     x
     s:.*:#continue_p2_1%:
     x
-	b barcode_length_plus_uniq_color_count
+    b load_raw_input
     :continue_p2_1
-        #send another return label
+        s:.*%::
+        s:\n::g
+    x
+        s:^:#continue_p2_2%:
+    x
+    p;q
+    b barcode_length_plus_uniq_color_count
     :continue_p2_2
-    l;q
+        s:.*%:#continue_p2_3%:
+    x
+    #l;q
+    b process_barcode
+    :continue_p2_3
+        G
+        s:\n[roygbv?]+\n: :
+        s:^#.*% ?::
+        p
 b EOS
 
 :user_redirects
 	/##result_ip_pb_1<pCNI>/b result_ip_pb_1
 	/##result_a_p1<DDA>/b result_a_p1
+b EOS
+
+#TODO: turn this into an utility lib func
+:load_raw_input
+    :read_loop_lri
+        s:^.*\n::
+        H
+        $!N
+    /\n/b read_loop_lri
+    s:.*::
+    x
+    s:\n::
+    /^#continue_p2_1%/b continue_p2_1
 b EOS
 
 :debug

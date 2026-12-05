@@ -67,12 +67,8 @@ b main
 
 #2D grid: <GS>@.\n.@\n@@#label<SG> -> <GS>00 000##label<SG> (unary)
 #grid char exceptions: '<', '>', ' ', '#', ';'
+#TODO: NEVER DO INPUT VALIDATION
 :grid_size
-    /(<GS>)[^#]*[<> #;][^#]*#([^<]+<SG>)/{
-        s::\1INVALID GRID CHARACTER!##\2:
-        l;q
-        b redirect
-    }
     #IDEA: have another function that validates the input
     #either assume it was called prior, thus trusting the input
     #or call this validation func first, before starting the calc.
